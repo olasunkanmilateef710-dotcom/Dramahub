@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DRAMAHUB</title>
+<style>
+:root{--bg:#06030c;--panel:#110919;--card:#170d26;--line:#2b1a45;--purple:#9d4edd;--purple2:#5a189a;--text:#f4eeff;--muted:#a594c2}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--purple);text-decoration:none}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;padding:14px 28px;background:rgba(6,3,12,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font-size:22px;font-weight:900;letter-spacing:3px;background:linear-gradient(90deg,#e0aaff,#9d4edd 60%,#5a189a);-webkit-background-clip:text;background-clip:text;color:transparent;cursor:pointer}
+nav a{color:var(--muted);margin-right:14px;font-weight:600}
+nav a:hover{color:var(--text)}
+form.search{margin-left:auto;display:flex;gap:8px}
+input{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:9px 12px;border-radius:10px;min-width:220px}
+button,.btn{background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border:0;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer;display:inline-block;text-decoration:none;font-size:14px}
+button.ghost,.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+main{padding:0 28px 60px;min-height:70vh}
+.hero{position:relative;height:440px;margin:0 -28px 24px;background-size:cover;background-position:center top;display:flex;align-items:flex-end}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#06030c 10%,rgba(6,3,12,.55) 60%,rgba(6,3,12,.1)),linear-gradient(0deg,#06030c,transparent 60%)}
+.hero .info{position:relative;z-index:1;padding:40px 48px;max-width:640px}
+.hero h1{font-size:44px;margin:6px 0 10px}
+.hero p{color:#d6c8ee;line-height:1.5}
+h2{font-size:20px;margin:28px 0 12px;color:#e0c8ff}
+.row{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin}
+.card{flex:0 0 150px;cursor:pointer;transition:transform .2s;color:var(--text)}
+.card:hover{transform:translateY(-4px)}
+.poster{width:150px;height:225px;border-radius:12px;background:var(--card);border:1px solid var(--line);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;text-align:center;padding:8px}
+.poster img{width:100%;height:100%;object-fit:cover}
+.card .t{font-size:14px;margin-top:8px;font-weight:600;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.card .m{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+.grid .card{flex:none;width:auto}
+.grid .poster{width:100%;height:auto;aspect-ratio:2/3}
+.detail{display:flex;gap:30px;flex-wrap:wrap;margin-top:20px}
+.detail .poster{width:260px;height:390px;flex:none}
+.detail .meta{flex:1;min-width:300px}
+.detail h1{margin:0 0 8px;font-size:34px}
+.chip{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 10px;font-size:12px;margin:0 6px 6px 0;color:var(--muted)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.player{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.notice{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--purple);padding:14px 16px;border-radius:10px;color:#d6c8ee;margin:14px 0;line-height:1.5}
+.cast{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}
+.person{flex:0 0 110px;text-align:center;font-size:13px}
+.person .av{width:110px;height:140px;border-radius:10px;background:var(--card);overflow:hidden;margin-bottom:6px}
+.person .av img{width:100%;height:100%;object-fit:cover}
+.eps{display:grid;gap:10px}
+.ep{display:flex;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;align-items:center}
+.ep:hover,.ep.active{border-color:var(--purple)}
+.ep img,.thumb{width:140px;height:79px;object-fit:cover;border-radius:8px;background:var(--card);flex:none}
+.ep .num{font-weight:800;color:var(--purple);min-width:44px}
+.ep small{color:var(--muted)}
+select{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:9px;border-radius:10px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:50}
+.modal.open{display:flex}
+.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px;width:min(480px,92vw)}
+.modal input{width:100%;margin:10px 0}
+.muted{color:var(--muted)}
+.loader{padding:60px;text-align:center;color:var(--muted)}
+.provider{display:flex;gap:10px;flex-wrap:wrap}
+.provider div{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);padding:6px 10px;border-radius:10px;font-size:13px}
+.provider img{width:28px;height:28px;border-radius:6px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:30px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" onclick="location.hash='#/'">DRAMAHUB</div>
+  <nav>
+    <a href="#/">Home</a>
+    <a href="#/watchlist">Watchlist</a>
+  </nav>
+  <form class="search" id="searchForm">
+    <input id="q" placeholder="Search Asian dramas…" autocomplete="off" />
+    <button type="submit">Search</button>
+    <button type="button" class="ghost" id="settingsBtn" title="Settings">⚙</button>
+  </form>
+</header>
+
+<main id="app"></main>
+
+<footer>
+  DRAMAHUB shows metadata from The Movie Database (TMDB). This product uses the TMDB API but is not endorsed or certified by TMDB.
+  Where-to-watch data is provided by JustWatch via TMDB.<br/>
+  DRAMAHUB does not host, copy, or unlock any video. Playback happens only on official, authorised sources.
+</footer>
+
+<div class="modal" id="settings">
+  <div class="box">
+    <h2 style="margin-top:0">TMDB API key</h2>
+    <p class="muted">Get a free key at themoviedb.org → Settings → API. Paste the v3 API key or the v4 Read Access Token. It is stored only in this browser.</p>
+    <input id="keyInput" placeholder="TMDB key or read access token" />
+    <div class="actions">
+      <button id="saveKey">Save</button>
+      <button class="ghost" id="closeSettings">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= CONFIG ================= */
+const COUNTRIES = [
+  {code:'KR', name:'Korean Dramas'},
+  {code:'CN', name:'Chinese Dramas'},
+  {code:'TH', name:'Thai Dramas'},
+  {code:'JP', name:'Japanese Dramas'},
+  {code:'TW', name:'Taiwanese Dramas'}
+];
+const ASIAN_CODES = ['KR','CN','TH','JP','TW','HK','VN','MY','ID','PH','SG'];
+const ASIAN_LANGS = ['ko','zh','th','ja'];
+const REGION = 'US'; // region used for "where to watch" data
+
+// Official platform search pages. Verify each URL before launch; platforms change them.
+const PLATFORMS = [
+  {name:'Viki',          url:q=>`https://www.viki.com/search?q=${q}`},
+  {name:'iQIYI',         url:q=>`https://www.iq.com/search?query=${q}`},
+  {name:'WeTV',          url:q=>`https://wetv.vip/en/search?kw=${q}`},
+  {name:'Tencent Video', url:q=>`https://v.qq.com/x/search/?q=${q}`},
+  {name:'Youku',         url:q=>`https://so.youku.com/search_video/q_${q}`},
+  {name:'Mango TV',      url:q=>`https://so.mgtv.com/so?k=${q}`},
+  {name:'Bilibili',      url:q=>`https://search.bilibili.com/all?keyword=${q}`}
+];
+
+/* In-app playback is used ONLY for free episodes that the rights holder has published
+   officially (for example, on their own verified YouTube channel). Add an entry only after
+   you have confirmed it is official and free. Keyed by TMDB show id. Empty by default.
+   Example:
+   1234: [{ s:1, e:1, youtubeId:'XXXXXXXXXXX', provider:'Official Channel Name' }]
+*/
+const OFFICIAL_FREE = {};
+
+/* ================= HELPERS ================= */
+const app = document.getElementById('app');
+const IMG = 'https://image.tmdb.org/t/p/';
+let navToken = 0;
+let CURRENT = null;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const getKey = () => localStorage.getItem('dh_tmdb') || '';
+const isV3 = k => /^[a-f0-9]{32}$/i.test(k);
+const watchlist = () => JSON.parse(localStorage.getItem('dh_watch') || '[]');
+const saveWatch = w => localStorage.setItem('dh_watch', JSON.stringify(w));
+const posterImg = (p, size='w342') => p ? `<img src="${IMG}${size}${p}" alt="" loading="lazy">` : 'No poster available';
+
+async function tmdb(path, params = {}) {
+  const key = getKey();
+  if (!key) throw new Error('NO_KEY');
+  const url = new URL('https://api.themoviedb.org/3' + path);
+  Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+  const opts = {};
+  if (isV3(key)) url.searchParams.set('api_key', key);
+  else opts.headers = { Authorization: 'Bearer ' + key };
+  const r = await fetch(url, opts);
+  if (!r.ok) throw new Error('TMDB error ' + r.status);
+  return r.json();
+}
+
+function card(item) {
+  const name = item.name || item.title || 'Untitled';
+  const year = (item.first_air_date || '').slice(0, 4);
+  return `<a class="card" href="#/show/${item.id}">
+    <div class="poster">${posterImg(item.poster_path)}</div>
+    <div class="t">${esc(name)}</div>
+    <div class="m">${esc(year)} ${item.vote_average ? '★ ' + item.vote_average.toFixed(1) : ''}</div>
+  </a>`;
+}
+
+function platformLinks(q) {
+  const enc = encodeURIComponent(q);
+  return `<div class="actions">${PLATFORMS.map(p =>
+    `<a class="btn ghost" target="_blank" rel="noopener" href="${esc(p.url(enc))}">${esc(p.name)} ↗</a>`
+  ).join('')}</div>`;
+}
+
+const loader = () => '<div class="loader">Loading…</div>';
+
+function needKey() {
+  app.innerHTML = `<div class="notice" style="margin-top:40px;max-width:700px">
+    <h2 style="margin-top:0">Connect your TMDB key</h2>
+    DRAMAHUB uses The Movie Database (TMDB) API for real posters, descriptions, cast and recommendations.
+    Registration is free.
+    <div class="actions"><button onclick="openSettings()">Enter API key</button></div>
+  </div>`;
+}
+
+function openSettings() {
+  document.getElementById('keyInput').value = getKey();
+  document.getElementById('settings').classList.add('open');
+}
+
+/* ================= PAGES ================= */
+async function homePage() {
+  const my = ++navToken;
+  if (!getKey()) return needKey();
+  app.innerHTML = loader();
+
+  const wl = watchlist();
+  const last = wl[wl.length - 1];
+  const [countryData, recData] = await Promise.all([
+    Promise.all(COUNTRIES.map(c => tmdb('/discover/tv', {
+      with_origin_country: c.code, sort_by: 'popularity.desc', 'vote_count.gte': 30
+    }))),
+    last ? tmdb(`/tv/${last.id}/recommendations`).catch(() => null) : Promise.resolve(null)
+  ]);
+  if (my !== navToken) return;
+
+  const lists = countryData.map(d => d.results || []);
+  const hero = lists.flat().find(i => i.backdrop_path && i.overview);
+  let html = '';
+
+  if (hero) {
+    html += `<section class="hero" style="background-image:url(${IMG}w1280${hero.backdrop_path})">
+      <div class="info">
+        <div class="muted">Featured</div>
+        <h1>${esc(hero.name)}</h1>
+        <p>${esc(hero.overview.slice(0, 260))}${hero.overview.length > 260 ? '…' : ''}</p>
+        <div class="actions"><a class="btn" href="#/show/${hero.id}">▶ Details & Play</a></div>
+      </div>
+    </section>`;
+  }
+
+  if (last && recData?.results?.length) {
+    html += `<h2>Because you saved “${esc(last.name)}”</h2>
+      <div class="row">${recData.results.slice(0, 20).map(card).join('')}</div>`;
+  }
+
+  COUNTRIES.forEach((c, i) => {
+    html += `<h2>${c.name}</h2><div class="row">${lists[i].slice(0, 20).map(card).join('')}</div>`;
+  });
+
+  app.innerHTML = html;
+}
+
+async function searchPage(q) {
+  const my = ++navToken;
+  if (!getKey()) return needKey();
+  if (!q.trim()) { app.innerHTML = '<div class="loader">Type a drama title in the search box above.</div>'; return; }
+  app.innerHTML = loader();
+
+  const data = await tmdb('/search/tv', { query: q, include_adult: false });
+  if (my !== navToken) return;
+
+  const asian = (data.results || []).filter(r =>
+    (r.origin_country || []).some(c => ASIAN_CODES.includes(c)) || ASIAN_LANGS.includes(r.original_language));
+
+  app.innerHTML = `<h2 style="margin-top:28px">Results for “${esc(q)}”</h2>` +
+    (asian.length
+      ? `<div class="grid">${asian.map(card).join('')}</div>`
+      : `<p class="muted">No Asian dramas matched that title.</p>`);
+}
+
+async function watchlistPage() {
+  const w = watchlist();
+  app.innerHTML = `<h2 style="margin-top:28px">My Watchlist</h2>` +
+    (w.length
+      ? `<div class="grid">${w.map(card).join('')}</div>`
+      : `<p class="muted">Nothing saved yet. Open a drama and press “+ Watchlist”.</p>`);
+}
+
+async function showPage(id) {
+  const my = ++navToken;
+  if (!getKey()) return needKey();
+  app.innerHTML = loader();
+
+  const [s, wp] = await Promise.all([
+    tmdb(`/tv/${id}`, { append_to_response: 'credits,recommendations' }),
+    tmdb(`/tv/${id}/watch/providers`).catch(() => null)
+  ]);
+  if (my !== navToken) return;
+
+  const seasons = (s.seasons || []).filter(x => x.season_number > 0);
+  CURRENT = {
+    id: s.id, name: s.name, poster_path: s.poster_path, first_air_date: s.first_air_date,
+    season: seasons[0]?.season_number || 1
+  };
+
+  const inList = watchlist().some(w => w.id === s.id);
+  const providers = wp?.results?.[REGION]?.flatrate || [];
+  const cast = (s.credits?.cast || []).slice(0, 15);
+  const recs = (s.recommendations?.results || []).slice(0, 15);
+  const year = (s.first_air_date || '').slice(0, 4);
+  const endYear = s.in_production ? 'Present' : (s.last_air_date || '').slice(0, 4);
+
+  app.innerHTML = `
+    ${s.backdrop_path ? `<section class="hero" style="height:300px;background-image:url(${IMG}w1280${s.backdrop_path})"></section>` : ''}
+
+    <div class="detail">
+      <div class="poster">${posterImg(s.poster_path, 'w500')}</div>
+      <div class="meta">
+        <h1>${esc(s.name)}</h1>
+        <div class="muted">
+          ${s.original_name && s.original_name !== s.name ? esc(s.original_name) + ' · ' : ''}
+          ${year ? esc(year) + '–' + esc(endYear) : ''}
+          ${s.number_of_seasons ? ' · ' + s.number_of_seasons + ' season(s)' : ''}
+          ${s.number_of_episodes ? ' · ' + s.number_of_episodes + ' episodes' : ''}
+        </div>
+        <div style="margin:12px 0">
+          ${(s.genres || []).map(g => `<span class="chip">${esc(g.name)}</span>`).join('')}
+          ${s.vote_average ? `<span class="chip">★ ${s.vote_average.toFixed(1)} / 10</span>` : ''}
+        </div>
+        <p style="line-height:1.6">${esc(s.overview || 'No description available.')}</p>
+        <div class="actions">
+          <button id="playBtn">▶ Play episode 1</button>
+          <button class="ghost" id="wlBtn">${inList ? '✓ In watchlist' : '+ Watchlist'}</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="player" style="margin-top:20px"><div class="muted">Press Play or choose an episode to start watching.</div></div>
+
+    ${providers.length ? `<h2>Where to watch in ${esc(REGION)}</h2>
+      <div class="provider">${providers.map(p =>
+        `<div>${p.logo_path ? `<img src="${IMG}w92${p.logo_path}" alt="">` : ''}${esc(p.provider_name)}</div>`
+      ).join('')}</div>` : ''}
+
+    <h2>Episodes</h2>
+    ${seasons.length
+      ? `<select id="seasonSel">${seasons.map(x =>
+          `<option value="${x.season_number}" ${x.season_number === CURRENT.season ? 'selected' : ''}>Season ${x.season_number}</option>`).join('')}</select>`
+      : '<span class="muted">No season information available.</span>'}
+    <div class="eps" id="eps" style="margin-top:12px"></div>
+
+    <h2>Cast</h2>
+    <div class="cast">${cast.map(c => `
+      <div class="person">
+        <div class="av">${c.profile_path ? `<img src="${IMG}w185${c.profile_path}" alt="" loading="lazy">` : ''}</div>
+        <div>${esc(c.name)}</div>
+        <div class="muted">${esc(c.character || '')}</div>
+      </div>`).join('') || '<span class="muted">No cast information available.</span>'}</div>
+
+    <h2>Official platforms for “${esc(s.name)}”</h2>
+    ${platformLinks(s.name)}
+
+    <h2>Recommended</h2>
+    <div class="row">${recs.map(card).join('') || '<span class="muted">No recommendations available.</span>'}</div>
+  `;
+
+  document.getElementById('playBtn').onclick = () => selectEpisode(CURRENT.season, 1);
+  document.getElementById('wlBtn').onclick = toggleWatch;
+  const sel = document.getElementById('seasonSel');
+  if (sel) sel.onchange = () => { CURRENT.season = +sel.value; loadSeason(+sel.value); };
+  document.getElementById('eps').onclick = e => {
+    const el = e.target.closest('.ep');
+    if (el) selectEpisode(+el.dataset.s, +el.dataset.e);
+  };
+  loadSeason(CURRENT.season);
+}
+
+async function loadSeason(num) {
+  const box = document.getElementById('eps');
+  if (!box || !CURRENT) return;
+  const showId = CURRENT.id;
+  box.innerHTML = '<div class="loader">Loading episodes…</div>';
+  try {
+    const sd = await tmdb(`/tv/${showId}/season/${num}`);
+    if (!CURRENT || CURRENT.id !== showId || CURRENT.season !== num || !document.getElementById('eps')) return;
+    box.innerHTML = (sd.episodes || []).map(ep => `
+      <div class="ep" data-s="${num}" data-e="${ep.episode_number}">
+        ${ep.still_path ? `<img src="${IMG}w300${ep.still_path}" alt="" loading="lazy">` : '<div class="thumb"></div>'}
+        <div class="num">E${ep.episode_number}</div>
+        <div style="flex:1">
+          <div style="font-weight:600">${esc(ep.name || ('Episode ' + ep.episode_number))}</div>
+          <small>${esc(ep.air_date || '')}${ep.runtime ? ' · ' + ep.runtime + ' min' : ''}</small>
+          <div class="muted" style="font-size:13px;margin-top:4px">${esc((ep.overview || '').slice(0, 160))}</div>
+        </div>
+      </div>`).join('') || '<span class="muted">No episodes listed for this season.</span>';
+  } catch (err) {
+    box.innerHTML = `<span class="muted">Could not load episodes: ${esc(err.message)}</span>`;
+  }
+}
+
+function selectEpisode(s, e) {
+  if (!CURRENT) return;
+  const official = (OFFICIAL_FREE[CURRENT.id] || []).find(x => x.s === s && x.e === e);
+  document.querySelectorAll('.ep').forEach(el =>
+    el.classList.toggle('active', +el.dataset.s === s && +el.dataset.e === e));
+  renderPlayer(CURRENT, official || null, s, e);
+  const p = document.getElementById('player');
+  if (p) p.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function renderPlayer(show, ep, s, e) {
+  const box = document.getElementById('player');
+  if (!box) return;
+  if (ep) {
+    box.innerHTML = `
+      <h2 style="margin-top:0">${esc(show.name)} · S${s} E${e}</h2>
+      <div class="player">
+        <iframe
+          src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(ep.youtubeId)}?cc_load_policy=1&cc_lang_pref=en&hl=en&rel=0&autoplay=1"
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowfullscreen title="${esc(show.name)} S${s}E${e}"></iframe>
+      </div>
+      <div class="muted" style="margin-top:8px">Source: ${esc(ep.provider || 'official upload')}. Turn on CC for English subtitles where the uploader provides them. Quality is set automatically by the player.</div>`;
+  } else {
+    box.innerHTML = `
+      <div class="notice">
+        DRAMAHUB has no licensed free stream configured for ${esc(show.name)} S${s} E${e}.
+        Watch it on an official platform below. Some titles need that platform's own subscription or are limited to certain regions.
+      </div>
+      ${platformLinks(show.name)}`;
+  }
+}
+
+function toggleWatch() {
+  let w = watchlist();
+  const exists = w.some(x => x.id === CURRENT.id);
+  w = exists
+    ? w.filter(x => x.id !== CURRENT.id)
+    : [...w, { id: CURRENT.id, name: CURRENT.name, poster_path: CURRENT.poster_path, first_air_date: CURRENT.first_air_date }];
+  saveWatch(w);
+  document.getElementById('wlBtn').textContent = exists ? '+ Watchlist' : '✓ In watchlist';
+}
+
+async function showRoute(id) { return showPage(id); }
+
+/* ================= ROUTING ================= */
+function route() {
+  const [path, qs = ''] = (location.hash.slice(1) || '/').split('?');
+  const params = new URLSearchParams(qs);
+  const parts = path.split('/').filter(Boolean);
+  window.scrollTo(0, 0);
+
+  const run = fn => fn().catch(err => {
+    if (err.message === 'NO_KEY') return needKey();
+    app.innerHTML = `<div class="notice">Something went wrong: ${esc(err.message)}. Check your TMDB key and internet connection.</div>`;
+  });
+
+  if (parts[0] === 'show' && parts[1]) return run(() => showRoute(parts[1]));
+  if (parts[0] === 'search') return run(() => searchPage(params.get('q') || ''));
+  if (parts[0] === 'watchlist') return run(watchlistPage);
+  return run(homePage);
+}
+
+/* ================= EVENTS ================= */
+document.getElementById('searchForm').onsubmit = e => {
+  e.preventDefault();
+  const h = '#/search?q=' + encodeURIComponent(document.getElementById('q').value.trim());
+  if (location.hash === h) route(); else location.hash = h;
+};
+document.getElementById('settingsBtn').onclick = openSettings;
+document.getElementById('closeSettings').onclick = () => document.getElementById('settings').classList.remove('open');
+document.getElementById('saveKey').onclick = () => {
+  const v = document.getElementById('keyInput').value.trim();
+  if (v) localStorage.setItem('dh_tmdb', v); else localStorage.removeItem('dh_tmdb');
+  document.getElementById('settings').classList.remove('open');
+  route();
+};
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
